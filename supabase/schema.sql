@@ -23,9 +23,9 @@ alter table public.hari_ibu_messages
 
 alter table public.hari_ibu_messages
   add constraint hari_ibu_messages_nama_length_check
-    check (char_length(btrim(nama)) between 1 and 20) not valid,
+    check (char_length(btrim(nama)) between 1 and 8) not valid,
   add constraint hari_ibu_messages_pesan_length_check
-    check (char_length(btrim(pesan)) between 1 and 100) not valid,
+    check (char_length(btrim(pesan)) between 1 and 60) not valid,
   add constraint hari_ibu_messages_karakter_id_range_check
     check (karakter_id is null or karakter_id between 1 and 4) not valid,
   add constraint hari_ibu_messages_queue_status_check
@@ -33,7 +33,7 @@ alter table public.hari_ibu_messages
   add constraint hari_ibu_messages_projection_state_check
     check (
       (queue_status = 'queued'
-        and karakter_id is null
+        and (karakter_id is null or karakter_id between 1 and 4)
         and displayed_at is null
         and completed_at is null)
       or (queue_status = 'displaying'
@@ -65,8 +65,8 @@ revoke insert (id, nama, pesan, karakter_id, created_at, queue_status, displayed
   on table public.hari_ibu_messages from public, anon, authenticated;
 revoke update (id, nama, pesan, karakter_id, created_at, queue_status, displayed_at, completed_at)
   on table public.hari_ibu_messages from public, anon, authenticated;
-grant insert (nama, pesan) on table public.hari_ibu_messages to anon;
-grant select (id, nama, pesan, created_at) on table public.hari_ibu_messages to anon;
+grant insert (nama, pesan, karakter_id) on table public.hari_ibu_messages to anon;
+grant select (id, nama, pesan, karakter_id, created_at) on table public.hari_ibu_messages to anon;
 revoke all on sequence public.hari_ibu_messages_id_seq from public, anon, authenticated;
 grant usage on sequence public.hari_ibu_messages_id_seq to anon;
 
@@ -77,7 +77,7 @@ create policy "Allow public message submissions"
   to anon
   with check (
     queue_status = 'queued'
-    and karakter_id is null
+    and karakter_id between 1 and 4
     and displayed_at is null
     and completed_at is null
   );
@@ -91,4 +91,6 @@ create policy "Public can read queued messages"
 
 drop policy if exists "Projection account can read messages" on public.hari_ibu_messages;
 drop policy if exists "Projection account can update queue state" on public.hari_ibu_messages;
+
+notify pgrst, 'reload schema';
 

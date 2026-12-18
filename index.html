@@ -5,101 +5,290 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Kirim pesan Hari Ibu dan bagikan ceritamu di Jalan Tunjungan."
+      content="Dear Mom — Tulis ucapan Hari Ibu dan pilih ilustrasi Ibumu."
     />
-    <meta name="theme-color" content="#f6f1e8" />
-    <title>Surat untuk Ibu — Jalan Tunjungan</title>
+    <meta name="theme-color" content="#0094e8" />
+    <title>Dear Mom — LZY</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
-    <main class="page-shell">
-      <header class="topbar">
-        <a class="wordmark" href="/" aria-label="Surat untuk Ibu, beranda">
-          <span class="wordmark-mark" aria-hidden="true">♡</span>
-          <span>ruang cerita</span>
-        </a>
-        <span class="event-label"><span class="event-dot"></span> Jalan Tunjungan</span>
-      </header>
-
-      <section class="hero" aria-labelledby="page-title">
-        <div class="hero-copy">
-          <p class="eyebrow"><span class="eyebrow-line"></span> Untuk Hari Ibu</p>
-          <h1 id="page-title">Ada cerita<br />tentang <span>Ibu?</span></h1>
-          <p class="intro">
-            Tulis satu hal yang ingin kamu sampaikan. Mungkin sebuah terima kasih,
-            kenangan kecil, atau sekadar “aku sayang Ibu”.
-          </p>
-          <div class="projection-note">
-            <span class="note-icon" aria-hidden="true">✳</span>
-            <p>Pesanmu bisa hadir di layar instalasi<br /><strong>Petangan Wilangan</strong></p>
+    <div class="app-viewport">
+      <main class="app-stage" id="app-stage">
+        <!-- Screen 1: Homepage -->
+        <section class="screen screen-home" id="screen-home" aria-label="Home">
+          <img class="home-art" data-asset="homeArt" alt="" />
+          <div class="home-overlay">
+            <img class="dear-mom-ribbon home-ribbon" data-asset="dearMom" alt="Dear Mom" />
+            <div class="home-bottom">
+              <button
+                type="button"
+                id="start-button"
+                class="img-btn start-btn"
+                aria-label="Start"
+              >
+                <img data-asset="startBtn" alt="Start" />
+              </button>
+              <img class="lzy-logo home-logo" data-asset="lzyLogo" alt="LZY" />
+            </div>
           </div>
-        </div>
+        </section>
 
-        <div class="form-card">
-          <div class="card-heading">
-            <div>
-              <p class="card-kicker">Titipkan pesanmu</p>
-              <h2>Sebuah surat kecil</h2>
+        <!-- Screen 2: Form -->
+        <section class="screen screen-form" id="screen-form" aria-label="Input Your Message" hidden>
+          <header class="screen-header">
+            <img class="lzy-logo header-logo" data-asset="lzyLogo" alt="LZY" />
+            <img class="dear-mom-ribbon header-ribbon" data-asset="dearMom" alt="Dear Mom" />
+          </header>
+
+          <p class="screen-subtitle">Input Your Message!</p>
+
+          <div class="form-center">
+            <div class="envelope-stage">
+              <img class="envelope-img" data-asset="surat" alt="" />
+
+              <form id="message-form" class="envelope-form" novalidate>
+                <label class="envelope-label" for="nama">NAME</label>
+                <input
+                  id="nama"
+                  name="nama"
+                  type="text"
+                  autocomplete="name"
+                  maxlength="8"
+                  placeholder="Your name..."
+                  required
+                  aria-describedby="nama-error"
+                />
+                <p class="field-error" id="nama-error" aria-live="polite"></p>
+
+                <label class="envelope-label" for="pesan">MESSAGE</label>
+                <div class="message-field-wrap">
+                  <textarea
+                    id="pesan"
+                    name="pesan"
+                    rows="3"
+                    maxlength="60"
+                    placeholder="Write your message..."
+                    required
+                    aria-describedby="pesan-error character-count"
+                  ></textarea>
+                  <span class="character-count" id="character-count" aria-live="polite">0/60</span>
+                </div>
+                <p class="field-error" id="pesan-error" aria-live="polite"></p>
+              </form>
+
+              <button
+                type="submit"
+                form="message-form"
+                id="next-button"
+                class="img-btn next-btn"
+                aria-label="Next"
+              >
+                <img data-asset="nextBtn" alt="Next" />
+              </button>
             </div>
-            <span class="card-heart" aria-hidden="true">♡</span>
           </div>
 
-          <form id="message-form" novalidate>
-            <label class="field-label" for="nama">Namamu <span>(wajib)</span></label>
-            <input
-              id="nama"
-              name="nama"
-              type="text"
-              autocomplete="name"
-              placeholder="Contoh: Rani"
-              required
-              maxlength="20"
-              aria-describedby="nama-error"
-            />
-            <p class="field-error" id="nama-error" aria-live="polite"></p>
+          <div class="bottom-scenery" aria-hidden="true">
+            <img class="scenery-sun" data-asset="sun" alt="" />
+            <svg class="scenery-flowers" viewBox="0 0 150 96" fill="none">
+              <!-- Left tall flower -->
+              <path d="M40 88 C38 66 34 50 31 35" stroke="#85bd28" stroke-width="5" stroke-linecap="round" />
+              <path d="M35 66 C25 60 20 50 18 42" stroke="#85bd28" stroke-width="4" stroke-linecap="round" />
+              <path d="M38 64 C46 56 50 48 53 41" stroke="#85bd28" stroke-width="3.5" stroke-linecap="round" />
+              <g transform="translate(31 24)">
+                <ellipse cx="-14" cy="-2" rx="9" ry="6" fill="#ffd24c" />
+                <ellipse cx="-8" cy="-9" rx="9" ry="6" fill="#ffd65a" />
+                <ellipse cx="4" cy="-10" rx="9" ry="6" fill="#ffd24c" />
+                <ellipse cx="14" cy="-3" rx="9" ry="6" fill="#ffcf44" />
+                <ellipse cx="11" cy="5" rx="9" ry="5.5" fill="#ffc93b" />
+                <ellipse cx="-2" cy="7" rx="10" ry="5.5" fill="#ffd046" />
+                <ellipse cx="0" cy="-1" rx="7.5" ry="4.5" fill="#f7892f" />
+              </g>
+              <!-- Right shorter flower -->
+              <path d="M98 92 C100 78 103 66 105 56" stroke="#85bd28" stroke-width="4.5" stroke-linecap="round" />
+              <path d="M101 76 C93 70 89 63 87 57" stroke="#85bd28" stroke-width="3.5" stroke-linecap="round" />
+              <g transform="translate(105 47)">
+                <ellipse cx="-12" cy="-1" rx="8" ry="5.5" fill="#ffd24c" />
+                <ellipse cx="-6" cy="-8" rx="8" ry="5.5" fill="#ffd65a" />
+                <ellipse cx="4" cy="-8" rx="8" ry="5.5" fill="#ffd24c" />
+                <ellipse cx="12" cy="-2" rx="8" ry="5.5" fill="#ffcf44" />
+                <ellipse cx="9" cy="5" rx="8" ry="5" fill="#ffc93b" />
+                <ellipse cx="-2" cy="6" rx="9" ry="5" fill="#ffd046" />
+                <ellipse cx="0" cy="-1" rx="6.5" ry="4" fill="#f7892f" />
+              </g>
+            </svg>
+            <img class="scenery-hill" data-asset="bottomHill" alt="" />
+          </div>
+        </section>
 
-            <div class="message-label-row">
-              <label class="field-label" for="pesan">Pesan untuk Ibu <span>(wajib)</span></label>
-              <span class="character-count" id="character-count" aria-live="polite">0/100</span>
-            </div>
-            <textarea
-              id="pesan"
-              name="pesan"
-              rows="4"
-              placeholder="Tulis pesanmu di sini..."
-              required
-              maxlength="100"
-              aria-describedby="pesan-hint pesan-error character-count"
-            ></textarea>
-            <div class="message-meta">
-              <p class="field-hint" id="pesan-hint">Singkat saja, agar pesannya nyaman dibaca.</p>
-            </div>
-            <p class="field-error" id="pesan-error" aria-live="polite"></p>
+        <!-- Screen 3: Pick Character -->
+        <section class="screen screen-pick" id="screen-pick" aria-label="Choose Your Mom" hidden>
+          <header class="screen-header">
+            <img class="lzy-logo header-logo" data-asset="lzyLogo" alt="LZY" />
+            <img class="dear-mom-ribbon header-ribbon" data-asset="dearMom" alt="Dear Mom" />
+          </header>
 
-            <button class="submit-button" id="submit-button" type="submit">
-              <span class="button-label">Kirim pesan</span>
-              <span class="button-arrow" aria-hidden="true">↗</span>
+          <p class="screen-subtitle">Choose Your Mom!</p>
+
+          <div class="picker-stage">
+            <button
+              type="button"
+              id="pick-prev"
+              class="arrow-btn"
+              aria-label="Previous Mom"
+            >
+              <img data-asset="arrowUp" alt="Previous" />
             </button>
+
+            <button
+              type="button"
+              id="pick-select"
+              class="character-choice-btn"
+              aria-label="Select this Mom"
+            >
+              <img id="choice-image" class="choice-image" alt="Mom illustration option" />
+            </button>
+
+            <button
+              type="button"
+              id="pick-next"
+              class="arrow-btn"
+              aria-label="Next Mom"
+            >
+              <img data-asset="arrowDown" alt="Next" />
+            </button>
+          </div>
+
+          <div class="bottom-scenery" aria-hidden="true">
+            <img class="scenery-sun" data-asset="sun" alt="" />
+            <svg class="scenery-flowers" viewBox="0 0 150 96" fill="none">
+              <path d="M40 88 C38 66 34 50 31 35" stroke="#85bd28" stroke-width="5" stroke-linecap="round" />
+              <path d="M35 66 C25 60 20 50 18 42" stroke="#85bd28" stroke-width="4" stroke-linecap="round" />
+              <path d="M38 64 C46 56 50 48 53 41" stroke="#85bd28" stroke-width="3.5" stroke-linecap="round" />
+              <g transform="translate(31 24)">
+                <ellipse cx="-14" cy="-2" rx="9" ry="6" fill="#ffd24c" />
+                <ellipse cx="-8" cy="-9" rx="9" ry="6" fill="#ffd65a" />
+                <ellipse cx="4" cy="-10" rx="9" ry="6" fill="#ffd24c" />
+                <ellipse cx="14" cy="-3" rx="9" ry="6" fill="#ffcf44" />
+                <ellipse cx="11" cy="5" rx="9" ry="5.5" fill="#ffc93b" />
+                <ellipse cx="-2" cy="7" rx="10" ry="5.5" fill="#ffd046" />
+                <ellipse cx="0" cy="-1" rx="7.5" ry="4.5" fill="#f7892f" />
+              </g>
+              <path d="M98 92 C100 78 103 66 105 56" stroke="#85bd28" stroke-width="4.5" stroke-linecap="round" />
+              <path d="M101 76 C93 70 89 63 87 57" stroke="#85bd28" stroke-width="3.5" stroke-linecap="round" />
+              <g transform="translate(105 47)">
+                <ellipse cx="-12" cy="-1" rx="8" ry="5.5" fill="#ffd24c" />
+                <ellipse cx="-6" cy="-8" rx="8" ry="5.5" fill="#ffd65a" />
+                <ellipse cx="4" cy="-8" rx="8" ry="5.5" fill="#ffd24c" />
+                <ellipse cx="12" cy="-2" rx="8" ry="5.5" fill="#ffcf44" />
+                <ellipse cx="9" cy="5" rx="8" ry="5" fill="#ffc93b" />
+                <ellipse cx="-2" cy="6" rx="9" ry="5" fill="#ffd046" />
+                <ellipse cx="0" cy="-1" rx="6.5" ry="4" fill="#f7892f" />
+              </g>
+            </svg>
+            <img class="scenery-hill" data-asset="bottomHill" alt="" />
+          </div>
+        </section>
+
+        <!-- Screen 4: Result Preview & Send -->
+        <section class="screen screen-result" id="screen-result" aria-label="Message Preview" hidden>
+          <div class="result-hill-bg" aria-hidden="true"></div>
+
+          <header class="screen-header">
+            <img class="lzy-logo header-logo" data-asset="lzyLogo" alt="LZY" />
+            <img class="dear-mom-ribbon header-ribbon" data-asset="dearMom" alt="Dear Mom" />
+          </header>
+
+          <div class="result-center">
+            <div class="result-character-wrap" id="result-character-wrap" data-character="3">
+              <img
+                id="result-character-img"
+                class="result-character-img"
+                alt="Mom illustration holding your message"
+              />
+              <div class="result-bubble" id="result-bubble">
+                <div class="result-name" id="result-name"></div>
+                <p class="result-message" id="result-message"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-actions">
             <p class="form-feedback" id="form-feedback" role="status" aria-live="polite"></p>
-            <p class="privacy-note"><span aria-hidden="true">♡</span> Pesanmu dikirim dengan hangat dan aman.</p>
-          </form>
 
-          <section class="success-panel" id="success-panel" hidden aria-live="polite">
-            <span class="success-icon" aria-hidden="true">✓</span>
-            <p class="card-kicker">Pesan diterima</p>
-            <h2>Terima kasih sudah berbagi.</h2>
-            <p>Pesanmu sudah terkirim dan siap hadir di layar.</p>
-            <button class="send-again-button" id="send-again-button" type="button">Kirim pesan lagi <span aria-hidden="true">↗</span></button>
-            <p class="cooldown-note" id="cooldown-note" aria-live="polite"></p>
-          </section>
+            <button type="button" id="send-button" class="img-btn send-btn" aria-label="Send">
+              <img data-asset="sendBtn" alt="Send" />
+              <span class="send-loading-pill" id="send-loading-pill" hidden>Sending...</span>
+            </button>
+
+            <button
+              type="button"
+              id="home-button"
+              class="yellow-circle-btn home-btn"
+              aria-label="Back to Home"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M12.71 3.29a1 1 0 0 0-1.42 0l-8 7.5a1 1 0 0 0 .68 1.73H5v7a1.5 1.5 0 0 0 1.5 1.5H9.5a.5.5 0 0 0 .5-.5V15.5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5a.5.5 0 0 0 .5.5h3a1.5 1.5 0 0 0 1.5-1.5v-7h1.03a1 1 0 0 0 .68-1.73l-8-7.5z"
+                />
+              </svg>
+            </button>
+          </div>
+        </section>
+
+        <!-- Screen 5: Success Modal Overlay -->
+        <div
+          class="success-modal"
+          id="success-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="success-title"
+          hidden
+        >
+          <div class="success-envelope-stage">
+            <img class="envelope-img" data-asset="surat" alt="" />
+            <div class="success-envelope-body">
+              <div class="success-check-badge" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none">
+                  <path
+                    d="M14 24.5L21 31.5L35 17.5"
+                    stroke="#ffffff"
+                    stroke-width="5.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </div>
+              <h2 class="success-title" id="success-title">
+                Your message<br />has been submitted
+              </h2>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            id="close-success-button"
+            class="yellow-circle-btn close-btn"
+            aria-label="Close"
+          >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M7 7L17 17M17 7L7 17"
+                stroke="#e1122e"
+                stroke-width="3.6"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
         </div>
-      </section>
+      </main>
+    </div>
 
-      <footer class="page-footer">
-        <span>Petangan Wilangan</span>
-        <span class="footer-divider" aria-hidden="true">·</span>
-        <span>Surabaya, dengan penuh kasih</span>
-      </footer>
-    </main>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

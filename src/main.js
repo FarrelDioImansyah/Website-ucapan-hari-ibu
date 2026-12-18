@@ -1,27 +1,47 @@
 import { createClient } from '@supabase/supabase-js';
+import { ASSETS, CHARACTERS } from './assets.js';
 import './style.css';
 
-// Edit these values to change the maximum input lengths.
-const MAX_NAME_LENGTH = 20;
-const MAX_MESSAGE_LENGTH = 100;
+// Edit these values to change the maximum input lengths and request timings.
+const MAX_NAME_LENGTH = 8;
+const MAX_MESSAGE_LENGTH = 60;
 const SUBMIT_COOLDOWN_MS = 3000;
 const REQUEST_TIMEOUT_MS = 15000;
 
+const stage = document.querySelector('#app-stage');
+const screens = {
+  home: document.querySelector('#screen-home'),
+  form: document.querySelector('#screen-form'),
+  pick: document.querySelector('#screen-pick'),
+  result: document.querySelector('#screen-result'),
+};
+
+const startButton = document.querySelector('#start-button');
 const form = document.querySelector('#message-form');
 const nameInput = document.querySelector('#nama');
 const messageInput = document.querySelector('#pesan');
 const nameError = document.querySelector('#nama-error');
 const messageError = document.querySelector('#pesan-error');
 const count = document.querySelector('#character-count');
-const submitButton = document.querySelector('#submit-button');
-const formFeedback = document.querySelector('#form-feedback');
-const successPanel = document.querySelector('#success-panel');
-const sendAgainButton = document.querySelector('#send-again-button');
-const cooldownNote = document.querySelector('#cooldown-note');
 
-nameInput.maxLength = MAX_NAME_LENGTH;
-messageInput.maxLength = MAX_MESSAGE_LENGTH;
-count.textContent = `0/${MAX_MESSAGE_LENGTH}`;
+const pickPrevButton = document.querySelector('#pick-prev');
+const pickNextButton = document.querySelector('#pick-next');
+const pickSelectButton = document.querySelector('#pick-select');
+const choiceImage = document.querySelector('#choice-image');
+const pickerStage = document.querySelector('.picker-stage');
+
+const resultWrap = document.querySelector('#result-character-wrap');
+const resultCharacterImg = document.querySelector('#result-character-img');
+const resultBubble = document.querySelector('#result-bubble');
+const resultName = document.querySelector('#result-name');
+const resultMessage = document.querySelector('#result-message');
+const formFeedback = document.querySelector('#form-feedback');
+const sendButton = document.querySelector('#send-button');
+const sendLoadingPill = document.querySelector('#send-loading-pill');
+const homeButton = document.querySelector('#home-button');
+
+const successModal = document.querySelector('#success-modal');
+const closeSuccessButton = document.querySelector('#close-success-button');
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -29,133 +49,325 @@ const supabase = supabaseUrl && supabaseAnonKey
   ? createClient(supabaseUrl, supabaseAnonKey)
   : null;
 
-let isSubmitting = false;
-let cooldownUntil = 0;
-let cooldownTimer;
+const state = {
+  currentScreen: 'home',
+  selectedIndex: 2, // Default to character 3 (matches PICK CHARACTER.png preview)
+  draftNama: '',
+  draftPesan: '',
+  isSubmitting: false,
+  cooldownUntil: 0,
+};
+
+function hydrateAssets() {
+  stage.style.setProperty('--bg-sky', `url("${ASSETS.bgFix}")`);
+
+  document.querySelectorAll('[data-asset]').forEach((img) => {
+    const key = img.getAttribute('data-asset');
+    if (ASSETS[key]) {
+      img.src = ASSETS[key];
+    }
+  });
+
+  // Preload character choice and result illustrations for instant transitions.
+  CHARACTERS.forEach((char) => {
+    const preloadChoice = new Image();
+    preloadChoice.src = char.choiceImg;
+    const preloadResult = new Image();
+    preloadResult.src = char.resultImg;
+  });
+}
 
 function updateMessageCount() {
   count.textContent = `${messageInput.value.length}/${MAX_MESSAGE_LENGTH}`;
 }
 
-function clearErrors() {
+function clearFormErrors() {
   nameError.textContent = '';
   messageError.textContent = '';
   nameInput.removeAttribute('aria-invalid');
   messageInput.removeAttribute('aria-invalid');
+}
+
+function clearSendFeedback() {
   formFeedback.textContent = '';
   formFeedback.className = 'form-feedback';
 }
 
-function setLoading(loading) {
-  submitButton.disabled = loading;
-  submitButton.classList.toggle('is-loading', loading);
-  submitButton.querySelector('.button-label').textContent = loading ? 'Mengirim...' : 'Kirim pesan';
-  submitButton.querySelector('.button-arrow').hidden = loading;
-}
-
-function startCooldown() {
-  cooldownUntil = Date.now() + SUBMIT_COOLDOWN_MS;
-  sendAgainButton.disabled = true;
-
-  const updateCooldown = () => {
-    const remaining = Math.ceil((cooldownUntil - Date.now()) / 1000);
-    if (remaining <= 0) {
-      sendAgainButton.disabled = false;
-      cooldownNote.textContent = '';
-      clearInterval(cooldownTimer);
-      return;
-    }
-
-    cooldownNote.textContent = `Kamu bisa mengirim lagi dalam ${remaining} detik.`;
-  };
-
-  updateCooldown();
-  clearInterval(cooldownTimer);
-  cooldownTimer = setInterval(updateCooldown, 250);
-}
-
-function showFailure(message) {
+function showSendFailure(message) {
   formFeedback.textContent = message;
   formFeedback.className = 'form-feedback is-error';
 }
 
-messageInput.addEventListener('input', updateMessageCount);
+function setSubmitting(loading) {
+  state.isSubmitting = loading;
+  sendButton.disabled = loading;
+  sendLoadingPill.hidden = !loading;
+}
 
-form.addEventListener('submit', async (event) => {
-  event.preventDefault();
-  if (isSubmitting || Date.now() < cooldownUntil) return;
+function renderPicker(direction = null) {
+  const char = CHARACTERS[state.selectedIndex];
+  choiceImage.src = char.choiceImg;
+  choiceImage.alt = char.label;
+  pickSelectButton.setAttribute('aria-label', `Select ${char.label}`);
 
-  clearErrors();
+  choiceImage.classList.remove('swap-up', 'swap-down');
+  if (direction) {
+    // Force reflow so the directional animation replays cleanly.
+    void choiceImage.offsetWidth;
+    choiceImage.classList.add(direction === 'up' ? 'swap-up' : 'swap-down');
+  }
+}
+
+function renderResult() {
+  const char = CHARACTERS[state.selectedIndex];
+  const displayName = state.draftNama.toUpperCase();
+  const displayMessage = state.draftPesan;
+
+  resultWrap.setAttribute('data-character', String(char.id));
+  resultCharacterImg.src = char.resultImg;
+  resultCharacterImg.alt = `${char.label} holding your Mother's Day message`;
+
+  resultName.textContent = displayName;
+  resultMessage.textContent = displayMessage;
+
+  resultBubble.classList.remove('is-medium', 'is-long');
+  if (displayMessage.length > 44) {
+    resultBubble.classList.add('is-long');
+  } else if (displayMessage.length > 28) {
+    resultBubble.classList.add('is-medium');
+  }
+}
+
+function goToScreen(target, { pushHistory = true } = {}) {
+  if (!screens[target]) return;
+
+  Object.entries(screens).forEach(([key, section]) => {
+    section.hidden = key !== target;
+    if (key === target) {
+      section.scrollTop = 0;
+    }
+  });
+
+  state.currentScreen = target;
+
+  if (target === 'pick') {
+    renderPicker();
+  } else if (target === 'result') {
+    clearSendFeedback();
+    renderResult();
+  }
+
+  if (pushHistory) {
+    history.pushState({ screen: target }, '', `#${target}`);
+  }
+}
+
+function cycleCharacter(step) {
+  const total = CHARACTERS.length;
+  state.selectedIndex = (state.selectedIndex + step + total) % total;
+  renderPicker(step < 0 ? 'up' : 'down');
+}
+
+function validateFormInputs() {
+  clearFormErrors();
   const nama = nameInput.value.trim();
   const pesan = messageInput.value.trim();
-  let firstInvalidField;
+  let firstInvalid = null;
 
   if (!nama) {
     nameError.textContent = 'Nama belum diisi.';
     nameInput.setAttribute('aria-invalid', 'true');
-    firstInvalidField = nameInput;
+    firstInvalid = nameInput;
   } else if (nama.length > MAX_NAME_LENGTH) {
     nameError.textContent = `Nama maksimal ${MAX_NAME_LENGTH} karakter.`;
     nameInput.setAttribute('aria-invalid', 'true');
-    firstInvalidField = nameInput;
+    firstInvalid = nameInput;
   }
 
   if (!pesan) {
     messageError.textContent = 'Pesan belum diisi.';
     messageInput.setAttribute('aria-invalid', 'true');
-    firstInvalidField = firstInvalidField || messageInput;
+    firstInvalid = firstInvalid || messageInput;
   } else if (pesan.length > MAX_MESSAGE_LENGTH) {
     messageError.textContent = `Pesan maksimal ${MAX_MESSAGE_LENGTH} karakter.`;
     messageInput.setAttribute('aria-invalid', 'true');
-    firstInvalidField = firstInvalidField || messageInput;
+    firstInvalid = firstInvalid || messageInput;
   }
 
-  if (firstInvalidField) {
-    firstInvalidField.focus();
+  if (firstInvalid) {
+    firstInvalid.focus();
+    return null;
+  }
+
+  return { nama, pesan };
+}
+
+function isKarakterSchemaMismatch(error) {
+  const code = error?.code || '';
+  const message = `${error?.message || ''} ${error?.details || ''} ${error?.hint || ''}`.toLowerCase();
+  if (code === '42501') return true;
+  if (code === '23514' && message.includes('projection_state')) return true;
+  if (message.includes('karakter_id') && (message.includes('permission') || message.includes('policy') || message.includes('column'))) {
+    return true;
+  }
+  return false;
+}
+
+async function insertMessage(payload, signal) {
+  return supabase
+    .from('hari_ibu_messages')
+    .insert(payload)
+    .abortSignal(signal);
+}
+
+async function handleSend() {
+  if (state.isSubmitting) return;
+
+  if (Date.now() < state.cooldownUntil) {
+    const remaining = Math.ceil((state.cooldownUntil - Date.now()) / 1000);
+    showSendFailure(`Tunggu ${remaining} detik sebelum mengirim pesan lagi.`);
+    return;
+  }
+
+  if (!state.draftNama || !state.draftPesan) {
+    goToScreen('form');
     return;
   }
 
   if (!supabase) {
-    showFailure('Supabase belum dikonfigurasi. Isi URL dan anon key di file .env, lalu mulai ulang server.');
+    showSendFailure('Supabase belum dikonfigurasi. Isi URL dan anon key di file .env, lalu mulai ulang server.');
     return;
   }
 
-  isSubmitting = true;
-  setLoading(true);
+  clearSendFeedback();
+  setSubmitting(true);
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const selectedChar = CHARACTERS[state.selectedIndex];
 
   try {
-    const { error } = await supabase
-      .from('hari_ibu_messages')
-      .insert({ nama, pesan })
-      .abortSignal(controller.signal);
+    const { error } = await insertMessage(
+      {
+        nama: state.draftNama,
+        pesan: state.draftPesan,
+        karakter_id: selectedChar.id,
+      },
+      controller.signal,
+    );
 
     if (error) throw error;
 
-    form.reset();
-    updateMessageCount();
-    form.hidden = true;
-    successPanel.hidden = false;
-    startCooldown();
+    state.cooldownUntil = Date.now() + SUBMIT_COOLDOWN_MS;
+    successModal.hidden = false;
+    closeSuccessButton.focus();
   } catch (error) {
     console.error('Gagal mengirim pesan Hari Ibu:', error);
     if (error.name === 'AbortError') {
-      showFailure('Koneksi terlalu lama. Periksa jaringanmu, lalu coba kirim lagi.');
+      showSendFailure('Koneksi terlalu lama. Periksa jaringanmu, lalu coba kirim lagi.');
+    } else if (isKarakterSchemaMismatch(error)) {
+      showSendFailure('Database Supabase belum mengizinkan kolom karakter_id. Jalankan ulang supabase/schema.sql di SQL Editor Supabase.');
     } else {
-      showFailure('Pesan belum terkirim. Periksa koneksi internetmu, lalu coba lagi.');
+      showSendFailure('Pesan belum terkirim. Periksa koneksi internetmu, lalu coba lagi.');
     }
   } finally {
     clearTimeout(timeout);
-    isSubmitting = false;
-    setLoading(false);
+    setSubmitting(false);
+  }
+}
+
+function resetToHome() {
+  successModal.hidden = true;
+  form.reset();
+  state.draftNama = '';
+  state.draftPesan = '';
+  state.selectedIndex = 2;
+  clearFormErrors();
+  clearSendFeedback();
+  updateMessageCount();
+  goToScreen('home');
+}
+
+// Initialization
+hydrateAssets();
+nameInput.maxLength = MAX_NAME_LENGTH;
+messageInput.maxLength = MAX_MESSAGE_LENGTH;
+updateMessageCount();
+history.replaceState({ screen: 'home' }, '', '#home');
+
+// Screen 1 -> Screen 2
+startButton.addEventListener('click', () => {
+  goToScreen('form');
+  nameInput.focus();
+});
+
+// Screen 2 validation & -> Screen 3
+messageInput.addEventListener('input', updateMessageCount);
+
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const validated = validateFormInputs();
+  if (!validated) return;
+
+  state.draftNama = validated.nama;
+  state.draftPesan = validated.pesan;
+  goToScreen('pick');
+});
+
+// Screen 3 cycling & -> Screen 4
+pickPrevButton.addEventListener('click', () => cycleCharacter(-1));
+pickNextButton.addEventListener('click', () => cycleCharacter(1));
+pickSelectButton.addEventListener('click', () => goToScreen('result'));
+
+// Touch swipe support on character picker
+let touchStartY = null;
+pickerStage.addEventListener('touchstart', (event) => {
+  if (event.touches.length === 1) {
+    touchStartY = event.touches[0].clientY;
+  }
+}, { passive: true });
+
+pickerStage.addEventListener('touchend', (event) => {
+  if (touchStartY === null || event.changedTouches.length !== 1) return;
+  const deltaY = event.changedTouches[0].clientY - touchStartY;
+  touchStartY = null;
+  if (Math.abs(deltaY) < 36) return;
+  cycleCharacter(deltaY > 0 ? -1 : 1);
+}, { passive: true });
+
+// Keyboard support for character picker & modal
+document.addEventListener('keydown', (event) => {
+  if (!successModal.hidden && event.key === 'Escape') {
+    resetToHome();
+    return;
+  }
+
+  if (state.currentScreen === 'pick' && successModal.hidden) {
+    if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      cycleCharacter(-1);
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      cycleCharacter(1);
+    }
   }
 });
 
-sendAgainButton.addEventListener('click', () => {
-  if (Date.now() < cooldownUntil) return;
-  successPanel.hidden = true;
-  form.hidden = false;
-  clearErrors();
-  nameInput.focus();
+// Screen 4 actions
+sendButton.addEventListener('click', handleSend);
+homeButton.addEventListener('click', resetToHome);
+
+// Screen 5 modal close -> Home
+closeSuccessButton.addEventListener('click', resetToHome);
+
+// Browser back button support across screens
+window.addEventListener('popstate', (event) => {
+  if (!successModal.hidden) {
+    successModal.hidden = true;
+  }
+  const target = event.state?.screen;
+  if (target && screens[target]) {
+    goToScreen(target, { pushHistory: false });
+  } else {
+    goToScreen('home', { pushHistory: false });
+  }
 });
