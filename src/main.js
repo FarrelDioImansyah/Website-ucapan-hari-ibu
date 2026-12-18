@@ -37,7 +37,7 @@ const resultName = document.querySelector('#result-name');
 const resultMessage = document.querySelector('#result-message');
 const formFeedback = document.querySelector('#form-feedback');
 const sendButton = document.querySelector('#send-button');
-const sendLoadingPill = document.querySelector('#send-loading-pill');
+const sendButtonImg = document.querySelector('#send-button-img');
 const homeButton = document.querySelector('#home-button');
 
 const successModal = document.querySelector('#success-modal');
@@ -68,7 +68,9 @@ function hydrateAssets() {
     }
   });
 
-  // Preload character choice and result illustrations for instant transitions.
+  // Preload sending button and character illustrations for instant transitions.
+  const preloadSending = new Image();
+  preloadSending.src = ASSETS.sendingBtn;
   CHARACTERS.forEach((char) => {
     const preloadChoice = new Image();
     preloadChoice.src = char.choiceImg;
@@ -101,7 +103,9 @@ function showSendFailure(message) {
 function setSubmitting(loading) {
   state.isSubmitting = loading;
   sendButton.disabled = loading;
-  sendLoadingPill.hidden = !loading;
+  sendButton.setAttribute('aria-label', loading ? 'Sending...' : 'Send');
+  sendButtonImg.src = loading ? ASSETS.sendingBtn : ASSETS.sendBtn;
+  sendButtonImg.alt = loading ? 'Sending...' : 'Send';
 }
 
 function renderPicker(direction = null) {

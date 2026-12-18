@@ -1,6 +1,22 @@
+@font-face {
+  font-family: 'Kameron';
+  src: url('../Asset/Kameron-VariableFont_wght.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Asta Sans';
+  src: url('../Asset/AstaSans-VariableFont_wght.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
-  --font-serif: 'Bitter', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-serif: 'Kameron', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Asta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --crimson: #a81031;
   --crimson-line: #b95367;
   --success-green: #18753e;
@@ -55,6 +71,7 @@ textarea:focus-visible {
 
 .app-stage {
   position: relative;
+  container-type: inline-size;
   width: 100%;
   max-width: var(--stage-max-width);
   min-height: 100dvh;
@@ -558,15 +575,21 @@ textarea:focus-visible {
 
 .result-character-wrap {
   position: relative;
-  width: min(94%, 392px);
+  width: fit-content;
+  max-width: min(94%, 392px);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
+.result-character-wrap[data-character='4'] {
+  max-width: min(98%, 408px);
+}
+
 .result-character-img {
   display: block;
-  width: 100%;
+  width: auto;
+  max-width: 100%;
   height: auto;
   max-height: clamp(275px, 44dvh, 410px);
   object-fit: contain;
@@ -576,48 +599,48 @@ textarea:focus-visible {
 
 .result-bubble {
   position: absolute;
+  aspect-ratio: 283 / 128.46;
+  box-sizing: border-box;
+  transform: translate(-50%, -50%);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 4px 8px;
+  padding: 6px 10px;
+  border: none;
   overflow: hidden;
   pointer-events: none;
 }
 
-/* Per-character measured speech-bubble / flag zones */
+/* Per-character measured speech-bubble / flag center anchors */
 .result-character-wrap[data-character='1'] .result-bubble {
-  left: 7%;
-  top: 7%;
-  width: 60%;
-  height: 36%;
+  left: 38.5%;
+  top: 23.5%;
+  width: min(283px, 60%);
   color: #ffffff;
   text-shadow: 0 1px 3px rgba(138, 12, 56, 0.28);
 }
 
 .result-character-wrap[data-character='2'] .result-bubble {
-  left: 9%;
-  top: 8%;
-  width: 72%;
-  height: 32%;
+  left: 46%;
+  top: 21.5%;
+  width: min(283px, 72%);
   color: #ffffff;
   text-shadow: 0 1px 3px rgba(138, 12, 56, 0.28);
 }
 
 .result-character-wrap[data-character='3'] .result-bubble {
-  left: 20%;
-  top: 9%;
-  width: 60%;
-  height: 27%;
+  left: 51%;
+  top: 22%;
+  width: min(283px, 61%);
   color: #b11035;
 }
 
 .result-character-wrap[data-character='4'] .result-bubble {
-  left: 30%;
-  top: 7%;
-  width: 57%;
-  height: 33%;
+  left: 59.3%;
+  top: 21.5%;
+  width: min(283px, 55%);
   color: #ffffff;
   text-shadow: 0 1px 3px rgba(138, 12, 56, 0.28);
 }
@@ -694,18 +717,8 @@ textarea:focus-visible {
   width: min(67%, 268px);
 }
 
-.send-loading-pill {
-  position: absolute;
-  inset: 10% 8%;
-  border-radius: 999px;
-  background: rgba(168, 16, 49, 0.9);
-  color: #ffffff;
-  font-family: var(--font-serif);
-  font-size: 16px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.send-btn:disabled {
+  opacity: 1;
 }
 
 .yellow-circle-btn {

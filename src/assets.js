@@ -8,6 +8,7 @@ import sunImg from '../Asset/Matahari 1.png';
 import startBtnImg from '../Asset/Start Button.png';
 import nextBtnImg from '../Asset/Next Button.png';
 import sendBtnImg from '../Asset/Send Button.png';
+import sendingBtnImg from '../Asset/Sending.png';
 import arrowUpImg from '../Asset/Pilih Atas.png';
 import arrowDownImg from '../Asset/Pilih bawah.png';
 
@@ -32,6 +33,7 @@ export const ASSETS = {
   startBtn: startBtnImg,
   nextBtn: nextBtnImg,
   sendBtn: sendBtnImg,
+  sendingBtn: sendingBtnImg,
   arrowUp: arrowUpImg,
   arrowDown: arrowDownImg,
 };
