@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Kirim pesan Hari Ibu dan bagikan ceritamu di Jalan Tunjungan."
+    />
+    <meta name="theme-color" content="#f6f1e8" />
+    <title>Surat untuk Ibu — Jalan Tunjungan</title>
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="topbar">
+        <a class="wordmark" href="/" aria-label="Surat untuk Ibu, beranda">
+          <span class="wordmark-mark" aria-hidden="true">♡</span>
+          <span>ruang cerita</span>
+        </a>
+        <span class="event-label"><span class="event-dot"></span> Jalan Tunjungan</span>
+      </header>
+
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span> Untuk Hari Ibu</p>
+          <h1 id="page-title">Ada cerita<br />tentang <span>Ibu?</span></h1>
+          <p class="intro">
+            Tulis satu hal yang ingin kamu sampaikan. Mungkin sebuah terima kasih,
+            kenangan kecil, atau sekadar “aku sayang Ibu”.
+          </p>
+          <div class="projection-note">
+            <span class="note-icon" aria-hidden="true">✳</span>
+            <p>Pesanmu bisa hadir di layar instalasi<br /><strong>Petangan Wilangan</strong></p>
+          </div>
+        </div>
+
+        <div class="form-card">
+          <div class="card-heading">
+            <div>
+              <p class="card-kicker">Titipkan pesanmu</p>
+              <h2>Sebuah surat kecil</h2>
+            </div>
+            <span class="card-heart" aria-hidden="true">♡</span>
+          </div>
+
+          <form id="message-form" novalidate>
+            <label class="field-label" for="nama">Namamu <span>(wajib)</span></label>
+            <input
+              id="nama"
+              name="nama"
+              type="text"
+              autocomplete="name"
+              placeholder="Contoh: Rani"
+              required
+              maxlength="20"
+              aria-describedby="nama-error"
+            />
+            <p class="field-error" id="nama-error" aria-live="polite"></p>
+
+            <div class="message-label-row">
+              <label class="field-label" for="pesan">Pesan untuk Ibu <span>(wajib)</span></label>
+              <span class="character-count" id="character-count" aria-live="polite">0/100</span>
+            </div>
+            <textarea
+              id="pesan"
+              name="pesan"
+              rows="4"
+              placeholder="Tulis pesanmu di sini..."
+              required
+              maxlength="100"
+              aria-describedby="pesan-hint pesan-error character-count"
+            ></textarea>
+            <div class="message-meta">
+              <p class="field-hint" id="pesan-hint">Singkat saja, agar pesannya nyaman dibaca.</p>
+            </div>
+            <p class="field-error" id="pesan-error" aria-live="polite"></p>
+
+            <button class="submit-button" id="submit-button" type="submit">
+              <span class="button-label">Kirim pesan</span>
+              <span class="button-arrow" aria-hidden="true">↗</span>
+            </button>
+            <p class="form-feedback" id="form-feedback" role="status" aria-live="polite"></p>
+            <p class="privacy-note"><span aria-hidden="true">♡</span> Pesanmu dikirim dengan hangat dan aman.</p>
+          </form>
+
+          <section class="success-panel" id="success-panel" hidden aria-live="polite">
+            <span class="success-icon" aria-hidden="true">✓</span>
+            <p class="card-kicker">Pesan diterima</p>
+            <h2>Terima kasih sudah berbagi.</h2>
+            <p>Pesanmu sudah terkirim dan siap hadir di layar.</p>
+            <button class="send-again-button" id="send-again-button" type="button">Kirim pesan lagi <span aria-hidden="true">↗</span></button>
+            <p class="cooldown-note" id="cooldown-note" aria-live="polite"></p>
+          </section>
+        </div>
+      </section>
+
+      <footer class="page-footer">
+        <span>Petangan Wilangan</span>
+        <span class="footer-divider" aria-hidden="true">·</span>
+        <span>Surabaya, dengan penuh kasih</span>
+      </footer>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
