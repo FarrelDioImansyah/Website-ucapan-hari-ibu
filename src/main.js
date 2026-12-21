@@ -269,7 +269,7 @@ async function handleSend() {
     if (error.name === 'AbortError') {
       showSendFailure('Koneksi terlalu lama. Periksa jaringanmu, lalu coba kirim lagi.');
     } else if (isKarakterSchemaMismatch(error)) {
-      showSendFailure('Database Supabase belum mengizinkan kolom karakter_id. Jalankan ulang supabase/schema.sql di SQL Editor Supabase.');
+      showSendFailure('Database Supabase belum diperbarui. Jalankan ulang supabase/schema.sql di SQL Editor Supabase.');
     } else {
       showSendFailure('Pesan belum terkirim. Periksa koneksi internetmu, lalu coba lagi.');
     }

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Admin Moderasi Ucapan — Dear Mom LZY"
+    />
+    <meta name="theme-color" content="#0094e8" />
+    <title>Admin Moderasi — Dear Mom</title>
+  </head>
+  <body>
+    <div class="admin-viewport" id="admin-viewport">
+      <header class="admin-topbar">
+        <div class="admin-brand">
+          <img class="admin-logo" data-asset="lzyLogo" alt="LZY" />
+          <img class="admin-ribbon" data-asset="dearMom" alt="Dear Mom" />
+        </div>
+        <div class="admin-topbar-actions">
+          <a class="nav-pill" href="/">Form Publik</a>
+          <button type="button" id="logout-button" class="nav-pill nav-pill-danger" hidden>
+            Keluar
+          </button>
+        </div>
+      </header>
+
+      <main class="admin-main">
+        <!-- Login View -->
+        <section class="login-card" id="admin-login-view" aria-labelledby="login-title">
+          <p class="card-eyebrow">Admin Panel</p>
+          <h1 id="login-title">Moderasi Ucapan</h1>
+          <p class="login-desc">
+            Masukkan password admin untuk memeriksa, menyetujui (ACC), atau menolak pesan sebelum tampil di layar.
+          </p>
+
+          <form id="login-form" novalidate>
+            <label class="field-label" for="admin-password">Password Admin</label>
+            <div class="password-input-wrap">
+              <input
+                id="admin-password"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                placeholder="Masukkan password..."
+                required
+              />
+              <button
+                type="button"
+                id="toggle-password"
+                class="toggle-pw-btn"
+                aria-label="Tampilkan password"
+              >
+                Lihat
+              </button>
+            </div>
+            <p class="login-error" id="login-error" role="alert" aria-live="polite"></p>
+            <button type="submit" id="login-submit" class="primary-btn">
+              Masuk Admin
+            </button>
+          </form>
+        </section>
+
+        <!-- Dashboard View -->
+        <section class="dashboard" id="admin-dashboard-view" aria-label="Daftar Moderasi Pesan" hidden>
+          <div class="stats-grid">
+            <div class="stat-card stat-pending">
+              <span class="stat-label">Menunggu ACC</span>
+              <strong class="stat-value" id="count-pending">0</strong>
+            </div>
+            <div class="stat-card stat-queued">
+              <span class="stat-label">Di-ACC (Tampil)</span>
+              <strong class="stat-value" id="count-queued">0</strong>
+            </div>
+            <div class="stat-card stat-rejected">
+              <span class="stat-label">Ditolak</span>
+              <strong class="stat-value" id="count-rejected">0</strong>
+            </div>
+            <div class="stat-card stat-all">
+              <span class="stat-label">Total Pesan</span>
+              <strong class="stat-value" id="count-all">0</strong>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="filter-tabs" role="tablist" aria-label="Filter status pesan">
+              <button type="button" class="tab-btn is-active" data-filter="pending" role="tab" aria-selected="true">
+                Menunggu
+              </button>
+              <button type="button" class="tab-btn" data-filter="queued" role="tab" aria-selected="false">
+                Di-ACC
+              </button>
+              <button type="button" class="tab-btn" data-filter="rejected" role="tab" aria-selected="false">
+                Ditolak
+              </button>
+              <button type="button" class="tab-btn" data-filter="all" role="tab" aria-selected="false">
+                Semua
+              </button>
+            </div>
+
+            <div class="toolbar-controls">
+              <input
+                id="search-input"
+                type="search"
+                class="search-input"
+                placeholder="Cari nama atau pesan..."
+                aria-label="Cari nama atau pesan"
+              />
+              <label class="autorefresh-toggle">
+                <input id="auto-refresh-checkbox" type="checkbox" checked />
+                <span>Auto 5d</span>
+              </label>
+              <button type="button" id="refresh-button" class="secondary-btn">
+                Refresh
+              </button>
+            </div>
+          </div>
+
+          <p class="admin-feedback" id="admin-feedback" role="status" aria-live="polite"></p>
+
+          <div class="message-list" id="message-list"></div>
+
+          <div class="empty-state" id="empty-state" hidden>
+            <p class="empty-title">Belum ada pesan di kategori ini</p>
+            <p class="empty-desc">Pesan baru yang dikirim pengunjung akan muncul otomatis di tab Menunggu.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="/src/admin.js"></script>
+  </body>
+</html>

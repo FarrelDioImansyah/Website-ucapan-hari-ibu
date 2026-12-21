@@ -2,11 +2,14 @@
 
 There is no separate application server in this flow:
 
-- The web form inserts `nama`, `pesan`, and selected `karakter_id` (`1..4`) using the Supabase anon/publishable key.
-- Unity polls `hari_ibu_messages` directly through Supabase REST every two seconds using the Project URL and the same anon/publishable key; it does not use Supabase Realtime.
+- The web form inserts `nama`, `pesan`, and selected `karakter_id` (`1..4`) with default `queue_status = 'pending'` using the Supabase anon/publishable key.
+- An admin moderates incoming messages at `/admin/` (password verified by Supabase RPC). Approving (ACC) sets `queue_status = 'queued'`; rejecting sets `queue_status = 'rejected'`.
+- Unity polls `hari_ibu_messages` directly through Supabase REST every two seconds (`queue_status=eq.queued`) using the Project URL and the same anon/publishable key; it does not use Supabase Realtime.
 - Unity keeps the FIFO queue and display timer locally, then sends its rendered output to the mapping software through Spout.
 
-Run `schema.sql` in the Supabase SQL Editor. The anon role can insert `nama`, `pesan`, and `karakter_id`, and read `id`, `nama`, `pesan`, `karakter_id`, and `created_at` for rows whose `queue_status` is `queued`. Since the web form uses the same public key, visitors can also read those queued messages. Unity does not update database queue status; queue assignments and display timing exist only in the running Unity instance.
+Run `schema.sql` in the Supabase SQL Editor. The anon role can insert `nama`, `pesan`, and `karakter_id` (as `pending`), and read `id`, `nama`, `pesan`, `karakter_id`, and `created_at` only for rows whose `queue_status` is `queued` (approved). Pending and rejected rows are only accessible through the password-protected admin RPC functions. Unity does not update database queue status; queue assignments and display timing exist only in the running Unity instance.
+
+> Note for Unity polling: Because admin may approve an older `pending` message after a newer one has already been approved, track displayed message IDs in Unity (or filter by `moderated_at`) rather than assuming approved `id` values always arrive in strictly ascending order.
 
 Set the Project URL and anon/publishable key in the Unity `SupabaseMessagePoller` Inspector. Never use the `service_role` key in the website or Unity.
 
