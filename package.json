@@ -9,7 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.0.0"
+    "@supabase/supabase-js": "^2.0.0",
+    "indonesian-badwords": "^2.9.0"
   },
   "devDependencies": {
     "vite": "^6.0.0"

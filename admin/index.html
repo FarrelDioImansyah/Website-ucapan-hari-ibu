@@ -82,6 +82,147 @@
             </div>
           </div>
 
+          <details class="settings-card" id="projection-settings-card">
+            <summary class="settings-summary">
+              <div class="settings-summary-left">
+                <span class="settings-title">Pengaturan Proyeksi</span>
+                <span class="settings-summary-pill" id="settings-summary-values">30d · 2d · 1.5px · 1.0x</span>
+              </div>
+              <span class="settings-chevron" aria-hidden="true">▾</span>
+            </summary>
+
+            <form id="projection-settings-form" class="settings-form" novalidate>
+              <div class="settings-grid">
+                <div class="setting-field">
+                  <div class="setting-field-head">
+                    <label for="setting-batch-duration">Durasi Tampil (detik)</label>
+                    <span class="setting-range-hint">1 – 600</span>
+                  </div>
+                  <div class="setting-controls">
+                    <input
+                      id="setting-batch-duration-range"
+                      type="range"
+                      min="1"
+                      max="600"
+                      step="1"
+                      value="30"
+                      aria-label="Geser durasi tampil"
+                    />
+                    <input
+                      id="setting-batch-duration"
+                      name="batch_duration_seconds"
+                      type="number"
+                      min="1"
+                      max="600"
+                      step="1"
+                      value="30"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div class="setting-field">
+                  <div class="setting-field-head">
+                    <label for="setting-spawn-interval">Jeda Pergantian (detik)</label>
+                    <span class="setting-range-hint">0 – 30</span>
+                  </div>
+                  <div class="setting-controls">
+                    <input
+                      id="setting-spawn-interval-range"
+                      type="range"
+                      min="0"
+                      max="30"
+                      step="0.5"
+                      value="2"
+                      aria-label="Geser jeda pergantian"
+                    />
+                    <input
+                      id="setting-spawn-interval"
+                      name="spawn_interval_seconds"
+                      type="number"
+                      min="0"
+                      max="30"
+                      step="0.5"
+                      value="2"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div class="setting-field">
+                  <div class="setting-field-head">
+                    <label for="setting-text-stroke">Ketebalan Stroke (px, 0 = mati)</label>
+                    <span class="setting-range-hint">0 – 9</span>
+                  </div>
+                  <div class="setting-controls">
+                    <input
+                      id="setting-text-stroke-range"
+                      type="range"
+                      min="0"
+                      max="9"
+                      step="0.1"
+                      value="1.5"
+                      aria-label="Geser ketebalan stroke"
+                    />
+                    <input
+                      id="setting-text-stroke"
+                      name="text_stroke_px"
+                      type="number"
+                      min="0"
+                      max="9"
+                      step="0.1"
+                      value="1.5"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div class="setting-field">
+                  <div class="setting-field-head">
+                    <label for="setting-font-scale">Skala Font (1.0 = normal)</label>
+                    <span class="setting-range-hint">0.5 – 2.0</span>
+                  </div>
+                  <div class="setting-controls">
+                    <input
+                      id="setting-font-scale-range"
+                      type="range"
+                      min="0.5"
+                      max="2"
+                      step="0.05"
+                      value="1"
+                      aria-label="Geser skala font"
+                    />
+                    <input
+                      id="setting-font-scale"
+                      name="font_scale"
+                      type="number"
+                      min="0.5"
+                      max="2"
+                      step="0.05"
+                      value="1"
+                      required
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div class="settings-footer">
+                <div class="settings-meta">
+                  <span class="settings-updated" id="settings-updated-at"></span>
+                  <p class="settings-feedback" id="settings-feedback" role="status" aria-live="polite"></p>
+                </div>
+                <div class="settings-buttons">
+                  <button type="button" id="settings-reset-button" class="secondary-btn">
+                    Reset Default
+                  </button>
+                  <button type="submit" id="settings-save-button" class="save-settings-btn">
+                    Simpan Pengaturan
+                  </button>
+                </div>
+              </div>
+            </form>
+          </details>
+
           <div class="toolbar">
             <div class="filter-tabs" role="tablist" aria-label="Filter status pesan">
               <button type="button" class="tab-btn is-active" data-filter="pending" role="tab" aria-selected="true">
@@ -112,6 +253,33 @@
               </label>
               <button type="button" id="refresh-button" class="secondary-btn">
                 Refresh
+              </button>
+            </div>
+
+            <div class="character-filter-bar" role="group" aria-label="Filter karakter pilihan user">
+              <button type="button" class="char-filter-btn is-active" data-character="all" aria-pressed="true">
+                <span>Semua Karakter</span>
+                <span class="char-filter-count" id="char-count-all">0</span>
+              </button>
+              <button type="button" class="char-filter-btn" data-character="1" aria-pressed="false">
+                <img class="char-filter-thumb" data-char-thumb="1" alt="" />
+                <span>1 · Working</span>
+                <span class="char-filter-count" id="char-count-1">0</span>
+              </button>
+              <button type="button" class="char-filter-btn" data-character="2" aria-pressed="false">
+                <img class="char-filter-thumb" data-char-thumb="2" alt="" />
+                <span>2 · Active</span>
+                <span class="char-filter-count" id="char-count-2">0</span>
+              </button>
+              <button type="button" class="char-filter-btn" data-character="3" aria-pressed="false">
+                <img class="char-filter-thumb" data-char-thumb="3" alt="" />
+                <span>3 · Superbike</span>
+                <span class="char-filter-count" id="char-count-3">0</span>
+              </button>
+              <button type="button" class="char-filter-btn" data-character="4" aria-pressed="false">
+                <img class="char-filter-thumb" data-char-thumb="4" alt="" />
+                <span>4 · Runner</span>
+                <span class="char-filter-count" id="char-count-4">0</span>
               </button>
             </div>
           </div>

@@ -371,6 +371,10 @@ textarea:focus-visible {
   color: #b40d2f;
 }
 
+#pesan-error {
+  text-align: center;
+}
+
 .next-btn {
   position: absolute;
   left: 50%;

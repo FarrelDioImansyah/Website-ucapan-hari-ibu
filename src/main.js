@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { ASSETS, CHARACTERS } from './assets.js';
+import { evaluateMessageModeration, sanitizeMessageInput } from './moderation.js';
 import './style.css';
 
 // Edit these values to change the maximum input lengths and request timings.
@@ -58,6 +59,40 @@ const state = {
   cooldownUntil: 0,
 };
 
+let badwordWarningTimer = null;
+
+function showRealtimeBadwordWarning() {
+  messageError.textContent = 'Kata kasar dihapus.';
+  messageInput.setAttribute('aria-invalid', 'true');
+  clearTimeout(badwordWarningTimer);
+  badwordWarningTimer = setTimeout(() => {
+    if (messageError.textContent === 'Kata kasar dihapus.') {
+      messageError.textContent = '';
+      messageInput.removeAttribute('aria-invalid');
+    }
+  }, 3500);
+}
+
+function handleMessageInput() {
+  const original = messageInput.value;
+  const cursor = typeof messageInput.selectionStart === 'number'
+    ? messageInput.selectionStart
+    : original.length;
+
+  const { cleanedText, didRemove } = sanitizeMessageInput(original);
+  if (didRemove) {
+    const { cleanedText: cleanedBeforeCursor } = sanitizeMessageInput(original.slice(0, cursor));
+    messageInput.value = cleanedText;
+    const nextCursor = Math.min(cleanedText.length, cleanedBeforeCursor.length);
+    if (document.activeElement === messageInput) {
+      messageInput.setSelectionRange(nextCursor, nextCursor);
+    }
+    showRealtimeBadwordWarning();
+  }
+
+  updateMessageCount();
+}
+
 function hydrateAssets() {
   stage.style.setProperty('--bg-sky', `url("${ASSETS.bgFix}")`);
 
@@ -84,6 +119,7 @@ function updateMessageCount() {
 }
 
 function clearFormErrors() {
+  clearTimeout(badwordWarningTimer);
   nameError.textContent = '';
   messageError.textContent = '';
   nameInput.removeAttribute('aria-invalid');
@@ -174,6 +210,12 @@ function cycleCharacter(step) {
 
 function validateFormInputs() {
   clearFormErrors();
+  const sanitized = sanitizeMessageInput(messageInput.value);
+  if (sanitized.didRemove) {
+    messageInput.value = sanitized.cleanedText;
+    updateMessageCount();
+  }
+
   const nama = nameInput.value.trim();
   const pesan = messageInput.value.trim();
   let firstInvalid = null;
@@ -189,7 +231,9 @@ function validateFormInputs() {
   }
 
   if (!pesan) {
-    messageError.textContent = 'Pesan belum diisi.';
+    messageError.textContent = sanitized.didRemove
+      ? 'Tulis pesan yang sopan.'
+      : 'Pesan belum diisi.';
     messageInput.setAttribute('aria-invalid', 'true');
     firstInvalid = firstInvalid || messageInput;
   } else if (pesan.length > MAX_MESSAGE_LENGTH) {
@@ -201,6 +245,10 @@ function validateFormInputs() {
   if (firstInvalid) {
     firstInvalid.focus();
     return null;
+  }
+
+  if (sanitized.didRemove) {
+    showRealtimeBadwordWarning();
   }
 
   return { nama, pesan };
@@ -244,6 +292,13 @@ async function handleSend() {
   }
 
   clearSendFeedback();
+
+  const moderation = evaluateMessageModeration(state.draftPesan);
+  if (moderation.decision === 'delete') {
+    showSendFailure('Pesan otomatis dihapus karena mengandung kata yang tidak pantas. Silakan ubah kata-katamu.');
+    return;
+  }
+
   setSubmitting(true);
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
@@ -305,7 +360,7 @@ startButton.addEventListener('click', () => {
 });
 
 // Screen 2 validation & -> Screen 3
-messageInput.addEventListener('input', updateMessageCount);
+messageInput.addEventListener('input', handleMessageInput);
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
